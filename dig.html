@@ -1,0 +1,1387 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>HEXACORE — Dashboard Avancé</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f1c;
+    --panel: #0e1525;
+    --muted: #94a3b8;
+    --accent: #4f8cff;
+    --accent-2: #19c37d;
+    --accent-3: #ff6b6b;
+    --card: linear-gradient(145deg, #0b1220, #0d1729);
+    --glass: rgba(255,255,255,0.05);
+    --glass-2: rgba(255,255,255,0.03);
+    --radius: 16px;
+    --radius-sm: 8px;
+    --shadow: 0 10px 30px rgba(2,6,23,0.7);
+    --transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  html, body {
+    height: 100%;
+    font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+    color: #e6eef8;
+    background: linear-gradient(135deg, #071026 0%, #0a142c 50%, #071026 100%);
+    overflow-x: hidden;
+  }
+  
+  a { color: inherit; text-decoration: none; }
+  
+  .app {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: 100vh;
+    gap: 20px;
+    padding: 18px;
+  }
+  
+  /* Sidebar amélioré */
+  .sidebar {
+    background: var(--panel);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    height: calc(100vh - 36px);
+    position: sticky;
+    top: 18px;
+    overflow: auto;
+    transition: var(--transition);
+    border: 1px solid rgba(255,255,255,0.03);
+  }
+  
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  
+  .logo {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), #7aa7ff);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    color: #021029;
+    box-shadow: 0 4px 12px rgba(79, 140, 255, 0.3);
+  }
+  
+  .brand h2 {
+    margin: 0;
+    font-size: 1.1rem;
+    background: linear-gradient(90deg, #fff, #b8d4ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  
+  .nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  
+  .nav a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    color: var(--muted);
+    text-decoration: none;
+    font-weight: 600;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .nav a:before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, rgba(79,140,255,0.15), rgba(25,195,125,0.08));
+    transition: var(--transition);
+    z-index: -1;
+  }
+  
+  .nav a:hover {
+    color: #fff;
+    transform: translateX(4px);
+  }
+  
+  .nav a:hover:before {
+    width: 100%;
+  }
+  
+  .nav a.active {
+    background: linear-gradient(90deg, rgba(79,140,255,0.2), rgba(25,195,125,0.1));
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(79, 140, 255, 0.2);
+  }
+  
+  .nav a.active:after {
+    content: '';
+    position: absolute;
+    right: 14px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+  
+  .profile {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  
+  .avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent-2), #7bdba0);
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    color: #02221a;
+    box-shadow: 0 4px 12px rgba(25, 195, 125, 0.3);
+  }
+  
+  /* Main amélioré */
+  .main {
+    padding: 20px;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(255,255,255,0.03);
+    overflow: hidden;
+  }
+  
+  header.top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  
+  .top-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  
+  .menu-toggle {
+    background: var(--glass);
+    border: 1px solid rgba(255,255,255,0.05);
+    padding: 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .menu-toggle:hover {
+    background: rgba(255,255,255,0.08);
+    transform: rotate(90deg);
+  }
+  
+  .search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--glass);
+    padding: 10px 16px;
+    border-radius: 12px;
+    transition: var(--transition);
+    border: 1px solid transparent;
+  }
+  
+  .search:focus-within {
+    border-color: rgba(79,140,255,0.3);
+    box-shadow: 0 0 0 3px rgba(79,140,255,0.1);
+  }
+  
+  .search input {
+    background: transparent;
+    border: 0;
+    color: #dbe9ff;
+    outline: none;
+    min-width: 280px;
+    font-size: 0.95rem;
+  }
+  
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  
+  .btn {
+    background: linear-gradient(90deg, var(--accent), #7aa7ff);
+    border: none;
+    padding: 10px 18px;
+    border-radius: var(--radius-sm);
+    color: #01233b;
+    cursor: pointer;
+    font-weight: 700;
+    transition: var(--transition);
+    box-shadow: 0 4px 12px rgba(79, 140, 255, 0.3);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(79, 140, 255, 0.4);
+  }
+  
+  .btn-secondary {
+    background: linear-gradient(90deg, var(--accent-2), #7bdba0);
+    box-shadow: 0 4px 12px rgba(25, 195, 125, 0.3);
+  }
+  
+  .chip {
+    background: var(--glass);
+    padding: 8px 14px;
+    border-radius: 20px;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.85rem;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  
+  /* Dashboard grid amélioré */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+  
+  .card {
+    background: var(--card);
+    padding: 20px;
+    border-radius: var(--radius);
+    border: 1px solid rgba(255,255,255,0.03);
+    min-height: 120px;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .card:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s ease;
+  }
+  
+  .card:hover:before {
+    transform: scaleX(1);
+  }
+  
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(2,6,23,0.8);
+  }
+  
+  .kpi {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  
+  .kpi .left {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .kpi .value {
+    font-weight: 800;
+    font-size: 1.8rem;
+    background: linear-gradient(90deg, #fff, #b8d4ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  
+  .kpi .label {
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  
+  .spark {
+    height: 40px;
+    margin-top: 10px;
+  }
+  
+  /* Two-columns area amélioré */
+  .two {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 18px;
+  }
+  
+  .table {
+    overflow: auto;
+    border-radius: var(--radius);
+  }
+  
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  
+  th, td {
+    padding: 14px 16px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    font-size: 0.9rem;
+    color: #d7e7ff;
+  }
+  
+  th {
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: rgba(255,255,255,0.02);
+  }
+  
+  tr {
+    transition: var(--transition);
+  }
+  
+  tr:hover {
+    background: rgba(255,255,255,0.03);
+  }
+  
+  .pill {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.05);
+    font-weight: 700;
+    font-size: 0.8rem;
+  }
+  
+  .status-ok {
+    background: rgba(25,195,125,0.15);
+    color: var(--accent-2);
+  }
+  
+  .status-warn {
+    background: rgba(255,107,107,0.15);
+    color: var(--accent-3);
+  }
+  
+  /* Calendar / Form area amélioré */
+  .panel {
+    background: var(--panel);
+    padding: 18px;
+    border-radius: var(--radius);
+    border: 1px solid rgba(255,255,255,0.03);
+  }
+  
+  .form-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  
+  .field {
+    flex: 1;
+  }
+  
+  input, select, textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.03);
+    color: #e6eef8;
+    outline: none;
+    transition: var(--transition);
+    font-family: inherit;
+  }
+  
+  input:focus, select:focus, textarea:focus {
+    border-color: rgba(79,140,255,0.5);
+    box-shadow: 0 0 0 3px rgba(79,140,255,0.1);
+  }
+  
+  textarea {
+    min-height: 100px;
+    resize: vertical;
+  }
+  
+  /* small utilities */
+  .small {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  
+  .muted {
+    color: var(--muted);
+  }
+  
+  .center {
+    text-align: center;
+  }
+  
+  /* Notifications */
+  .notifications {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 350px;
+  }
+  
+  .notification {
+    background: var(--panel);
+    padding: 16px;
+    border-radius: var(--radius);
+    border-left: 4px solid var(--accent);
+    box-shadow: 0 10px 25px rgba(2,6,23,0.7);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    transform: translateX(400px);
+    opacity: 0;
+    transition: all 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+  }
+  
+  .notification.show {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  
+  .notification.success {
+    border-left-color: var(--accent-2);
+  }
+  
+  .notification.error {
+    border-left-color: var(--accent-3);
+  }
+  
+  .notification-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  
+  .notification.success .notification-icon {
+    background: rgba(25,195,125,0.2);
+    color: var(--accent-2);
+  }
+  
+  .notification.error .notification-icon {
+    background: rgba(255,107,107,0.2);
+    color: var(--accent-3);
+  }
+  
+  .notification.info .notification-icon {
+    background: rgba(79,140,255,0.2);
+    color: var(--accent);
+  }
+  
+  /* Modal amélioré */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2,6,23,0.8);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    backdrop-filter: blur(5px);
+  }
+  
+  .modal {
+    width: 920px;
+    max-width: 96%;
+    background: linear-gradient(145deg, #0b1220, #0d1729);
+    padding: 24px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.05);
+    box-shadow: 0 25px 50px rgba(2,6,23,0.8);
+    transform: scale(0.9);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  
+  .modal.show {
+    transform: scale(1);
+    opacity: 1;
+  }
+  
+  .modal .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  
+  /* responsive */
+  @media (max-width: 1200px) {
+    .app {
+      grid-template-columns: 240px 1fr;
+    }
+    
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  
+  @media (max-width: 900px) {
+    .two {
+      grid-template-columns: 1fr;
+    }
+    
+    .search input {
+      min-width: 200px;
+    }
+  }
+  
+  @media (max-width: 768px) {
+    .app {
+      grid-template-columns: 1fr;
+      padding: 12px;
+    }
+    
+    .sidebar {
+      display: none;
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 30;
+      height: auto;
+    }
+    
+    .sidebar.mobile-open {
+      display: flex;
+    }
+    
+    .grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .top-left .search input {
+      min-width: 150px;
+    }
+    
+    .form-row {
+      flex-direction: column;
+    }
+  }
+  
+  /* Animations */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .fade-in {
+    animation: fadeIn 0.5s ease forwards;
+  }
+  
+  /* Scrollbar personnalisée */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    background: rgba(255,255,255,0.03);
+    border-radius: 10px;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255,255,255,0.2);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo">H</div>
+      <div>
+        <h2>HEXACORE MEDICAL</h2>
+        <div class="small muted">Plateforme médicale intelligente</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <a href="#" class="active" data-view="dashboard">🏠 Tableau de bord</a>
+      <a href="#" data-view="patients">🩺 Gestion des patients</a>
+      <a href="#" data-view="rdv">📅 Planning & RDV</a>
+      <a href="#" data-view="prescriptions">💊 Prescriptions</a>
+      <a href="#" data-view="facturation">💳 Facturation</a>
+      <a href="#" data-view="analytics">📊 Analytics avancés</a>
+      <a href="#" data-view="settings">⚙️ Administration</a>
+    </nav>
+
+    <div class="profile">
+      <div class="avatar">AD</div>
+      <div>
+        <div style="font-weight:700">Admin Dashboard</div>
+        <div class="small muted">Abidjan • Super Admin</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main" id="main">
+    <header class="top">
+      <div class="top-left">
+        <button class="menu-toggle" id="menu-toggle" title="Basculer le menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 12H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M3 6H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M3 18H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div>
+          <h3 style="margin:0">Tableau de bord</h3>
+          <div class="small muted">Vue d'ensemble — Données en temps réel</div>
+        </div>
+        <div style="width:12px"></div>
+        <div class="search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M11 19C15.4183 19 19 15.4183 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M21 21L16.65 16.65" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <input id="search" placeholder="Rechercher patients, RDV, factures..." />
+        </div>
+      </div>
+
+      <div class="actions">
+        <div class="chip">
+          <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent-2);margin-right:6px;"></span>
+          Mode: Production
+        </div>
+        <button class="btn" id="new-patient">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 5V19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M5 12H19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Nouveau patient
+        </button>
+        <button class="btn btn-secondary" id="quick-rdv">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M8 7V3M16 7V3M7 11H17M5 21H19C20.1046 21 21 20.1046 21 19V7C21 5.89543 20.1046 5 19 5H5C3.89543 5 3 5.89543 3 7V19C3 20.1046 3.89543 21 5 21Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Nouveau RDV
+        </button>
+      </div>
+    </header>
+
+    <!-- KPIs -->
+    <section class="grid" id="dashboard-view">
+      <div class="card fade-in">
+        <div class="kpi">
+          <div class="left">
+            <div class="value" id="kpi-patients">—</div>
+            <div class="label">Patients actifs</div>
+            <div class="spark"><canvas id="spark1" width="200" height="40"></canvas></div>
+          </div>
+          <div class="right center">
+            <div class="pill status-ok">+8% MoM</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card fade-in" style="animation-delay: 0.1s;">
+        <div class="kpi">
+          <div class="left">
+            <div class="value" id="kpi-rdv">—</div>
+            <div class="label">Rendez-vous aujourd'hui</div>
+            <div class="spark"><canvas id="spark2" width="200" height="40"></canvas></div>
+          </div>
+          <div class="right center">
+            <div class="pill status-warn">⚠️ Charge élevée</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card fade-in" style="animation-delay: 0.2s;">
+        <div class="kpi">
+          <div class="left">
+            <div class="value" id="kpi-rev">—</div>
+            <div class="label">Revenus (mois)</div>
+            <div class="spark"><canvas id="spark3" width="200" height="40"></canvas></div>
+          </div>
+          <div class="right center">
+            <div class="pill">XOF</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Patients + Side -->
+    <section class="two" id="patients-area">
+      <!-- Left: patients table -->
+      <div class="card table fade-in" id="patients-view" style="animation-delay: 0.3s;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+          <h3 style="margin:0">Patients récents</h3>
+          <div style="display:flex;gap:8px;">
+            <button class="chip" id="filter-all">Tous</button>
+            <button class="chip" id="filter-active">Actifs</button>
+            <button class="chip" id="filter-new">Nouveaux</button>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Nom</th><th>Âge</th><th>Téléphone</th><th>Dernier RDV</th><th>Statut</th><th></th></tr></thead>
+          <tbody id="patients-table"></tbody>
+        </table>
+      </div>
+
+      <!-- Right: quick actions / calendar -->
+      <aside class="card panel fade-in" id="side-panel" style="animation-delay: 0.4s;">
+        <h4 style="margin:0">Prochaines actions</h4>
+        <div class="small muted" style="margin-bottom:12px">Agenda & actions rapides</div>
+
+        <div style="margin-bottom:16px">
+          <strong>Prochains RDV</strong>
+          <ul id="mini-rdv" style="padding-left:16px;margin-top:8px"></ul>
+        </div>
+
+        <div style="margin-top:12px">
+          <strong>Ajouter RDV rapide</strong>
+          <div class="form-row" style="margin-top:8px">
+            <select id="quick-patient"><option value="">Choisir patient</option></select>
+          </div>
+          <div class="form-row">
+            <input type="datetime-local" id="quick-date" />
+          </div>
+          <div class="form-row">
+            <button class="btn" id="quick-add">Ajouter</button>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Analytics and prescription form -->
+    <section style="margin-top:18px" id="analytics-area">
+      <div class="card fade-in" style="animation-delay: 0.5s;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+          <h3 style="margin:0">Analytics — Visites & Revenus</h3>
+          <div style="display:flex;gap:8px;">
+            <button class="chip active" data-period="week">Semaine</button>
+            <button class="chip" data-period="month">Mois</button>
+            <button class="chip" data-period="quarter">Trimestre</button>
+          </div>
+        </div>
+        <canvas id="mainChart" width="900" height="300" style="width:100%;height:320px"></canvas>
+      </div>
+    </section>
+
+    <!-- Fallback other views (hidden) -->
+    <section id="prescriptions-view" style="display:none;margin-top:18px">
+      <div class="card">
+        <h3>Nouvelle Prescription</h3>
+        <div class="form-row">
+          <div class="field"><label class="small muted">Patient</label><select id="rx-patient"></select></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label class="small muted">Médicaments</label><input id="rx-med" placeholder="Nom, posologie..." /></div>
+        </div>
+        <div class="form-row">
+          <textarea id="rx-notes" placeholder="Notes et instructions..."></textarea>
+        </div>
+        <div class="form-row">
+          <button class="btn" id="rx-save">Enregistrer</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Notifications -->
+<div class="notifications" id="notifications"></div>
+
+<!-- Modal: new patient / details -->
+<div class="modal-backdrop" id="modal-backdrop" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="head">
+      <div>
+        <h3 id="modal-title">Nouveau patient</h3>
+        <div class="small muted" id="modal-sub">Remplis les informations du patient</div>
+      </div>
+      <div>
+        <button class="btn" id="modal-close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Fermer
+        </button>
+      </div>
+    </div>
+
+    <div id="modal-body">
+      <div class="form-row">
+        <div class="field">
+          <label class="small muted">Nom complet</label>
+          <input id="p-nom" placeholder="Nom complet" />
+        </div>
+        <div class="field">
+          <label class="small muted">Téléphone</label>
+          <input id="p-phone" placeholder="Téléphone" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label class="small muted">Âge</label>
+          <input id="p-age" placeholder="Âge" type="number" />
+        </div>
+        <div class="field">
+          <label class="small muted">Email</label>
+          <input id="p-email" placeholder="Email" type="email" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label class="small muted">Adresse</label>
+          <input id="p-address" placeholder="Adresse" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label class="small muted">Antécédents / notes</label>
+          <textarea id="p-notes" placeholder="Antécédents / notes"></textarea>
+        </div>
+      </div>
+      <div class="form-row">
+        <button class="btn" id="save-patient">Enregistrer le patient</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========== Données d'exemple améliorées =========== */
+const state = {
+  patients: [
+    {id:1, name:"Kouassi Yao", age:34, phone:"+225 01 02 03 04", last:"2025-10-10", notes:"Hypertension", status:"active", email:"kouassi@example.com", address:"Abidjan, Plateau"},
+    {id:2, name:"Aïcha Traoré", age:28, phone:"+225 05 06 07 08", last:"2025-10-12", notes:"Allergie pénicilline", status:"active", email:"aicha@example.com", address:"Abidjan, Cocody"},
+    {id:3, name:"Jean-Pierre", age:45, phone:"+225 09 10 11 12", last:"2025-10-13", notes:"Diabète type 2", status:"active", email:"jean@example.com", address:"Abidjan, Yopougon"},
+    {id:4, name:"Fatou B", age:22, phone:"+225 02 03 04 05", last:"2025-10-14", notes:"Suivi grossesse", status:"new", email:"fatou@example.com", address:"Abidjan, Treichville"},
+    {id:5, name:"Mohamed Cissé", age:52, phone:"+225 07 08 09 10", last:"2025-10-09", notes:"Hypertension artérielle", status:"active", email:"mohamed@example.com", address:"Abidjan, Marcory"}
+  ],
+  rdvs: [
+    {id:1, patientId:2, at:"2025-10-22T10:00", type:"Consultation", status:"confirmed"},
+    {id:2, patientId:3, at:"2025-10-22T14:30", type:"Suivi", status:"confirmed"},
+    {id:3, patientId:1, at:"2025-10-23T09:15", type:"Consultation", status:"pending"},
+    {id:4, patientId:5, at:"2025-10-23T11:00", type:"Contrôle", status:"confirmed"}
+  ],
+  revenueMonthly: [120000, 150000, 140000, 180000, 210000, 240000, 220000, 260000, 280000, 300000, 320000, 350000],
+  visitsMonthly: [45, 52, 48, 65, 72, 68, 74, 80, 85, 88, 92, 95]
+};
+
+/* =========== Utilitaires améliorés =========== */
+const el = id => document.getElementById(id);
+function money(v){ return new Intl.NumberFormat('fr-FR',{style:'currency',currency:'XOF',maximumFractionDigits:0}).format(v); }
+
+// Système de notifications
+function showNotification(message, type = 'info', duration = 5000) {
+  const notifications = el('notifications');
+  const notification = document.createElement('div');
+  notification.className = `notification ${type}`;
+  
+  let icon = 'ℹ️';
+  if (type === 'success') icon = '✅';
+  if (type === 'error') icon = '❌';
+  
+  notification.innerHTML = `
+    <div class="notification-icon">${icon}</div>
+    <div>${message}</div>
+  `;
+  
+  notifications.appendChild(notification);
+  
+  // Animation d'entrée
+  setTimeout(() => notification.classList.add('show'), 10);
+  
+  // Auto-remove après durée
+  setTimeout(() => {
+    notification.classList.remove('show');
+    setTimeout(() => {
+      if (notification.parentNode) {
+        notification.parentNode.removeChild(notification);
+      }
+    }, 400);
+  }, duration);
+}
+
+/* =========== Rendu patients list amélioré =========== */
+function renderPatients(filter = 'all') {
+  const tbody = document.getElementById('patients-table');
+  tbody.innerHTML = '';
+  
+  let filteredPatients = state.patients;
+  if (filter === 'active') {
+    filteredPatients = state.patients.filter(p => p.status === 'active');
+  } else if (filter === 'new') {
+    filteredPatients = state.patients.filter(p => p.status === 'new');
+  }
+  
+  filteredPatients.forEach(p => {
+    const tr = document.createElement('tr');
+    const statusClass = p.status === 'new' ? 'status-ok' : '';
+    tr.innerHTML = `
+      <td><strong>${p.name}</strong></td>
+      <td>${p.age}</td>
+      <td>${p.phone}</td>
+      <td class="small muted">${p.last}</td>
+      <td><span class="pill ${statusClass}">${p.status === 'new' ? 'Nouveau' : 'Actif'}</span></td>
+      <td style="text-align:right">
+        <button class="btn" data-id="${p.id}" onclick="openPatient(${p.id})">Détails</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // fill quick select
+  const quick = el('quick-patient');
+  const rx = el('rx-patient');
+  quick.innerHTML = '<option value="">Choisir patient</option>';
+  rx.innerHTML = '<option value="">Choisir patient</option>';
+  state.patients.forEach(p => {
+    quick.innerHTML += `<option value="${p.id}">${p.name}</option>`;
+    rx.innerHTML += `<option value="${p.id}">${p.name}</option>`;
+  });
+
+  // KPIs
+  el('kpi-patients').textContent = state.patients.length;
+  const todayCount = state.rdvs.filter(r => (new Date(r.at)).toDateString() === (new Date()).toDateString()).length;
+  el('kpi-rdv').textContent = todayCount;
+  const monthly = state.revenueMonthly[state.revenueMonthly.length-1] || 0;
+  el('kpi-rev').textContent = money(monthly);
+  renderMiniRdv();
+}
+
+/* =========== Mini RDV list amélioré =========== */
+function renderMiniRdv() {
+  const ul = el('mini-rdv'); 
+  ul.innerHTML = '';
+  
+  const sorted = [...state.rdvs].sort((a,b) => new Date(a.at) - new Date(b.at));
+  const upcoming = sorted.filter(r => new Date(r.at) >= new Date()).slice(0, 5);
+  
+  if (upcoming.length === 0) {
+    ul.innerHTML = '<li class="small muted">Aucun RDV à venir</li>';
+    return;
+  }
+  
+  upcoming.forEach(s => {
+    const p = state.patients.find(x => x.id === s.patientId) || {name:'—'};
+    const li = document.createElement('li');
+    const d = new Date(s.at);
+    li.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <strong>${p.name}</strong>
+        <span class="small muted">${d.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+      </div>
+      <div class="small muted">${d.toLocaleDateString()} • ${s.type}</div>
+    `;
+    ul.appendChild(li);
+  });
+}
+
+/* =========== Interactions: Sidebar nav amélioré =========== */
+document.querySelectorAll('.nav a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    document.querySelectorAll('.nav a').forEach(x => x.classList.remove('active'));
+    a.classList.add('active');
+    const view = a.getAttribute('data-view');
+    showView(view);
+  });
+});
+
+function showView(view) {
+  // Hide all special views
+  el('dashboard-view').style.display = (view === 'dashboard' ? 'grid' : 'none');
+  el('patients-area').style.display = (view === 'dashboard' ? 'grid' : 'none');
+  el('analytics-area').style.display = (view === 'dashboard' ? 'block' : 'none');
+  el('prescriptions-view').style.display = (view === 'prescriptions' ? 'block' : 'none');
+
+  // For other views you can expand similarly (rdv, facturation...)
+  // fallback: if no dedicated view, show dashboard and show a toast
+  if (!['dashboard','prescriptions'].includes(view)) {
+    showNotification(`Vue "${view}" sera bientôt disponible!`, 'info');
+  }
+}
+
+/* =========== Modal: new patient amélioré =========== */
+const modal = el('modal-backdrop');
+const modalElement = document.querySelector('.modal');
+
+el('new-patient').addEventListener('click', () => { openModal(); });
+
+function openModal(patient = null) {
+  modal.style.display = 'flex';
+  setTimeout(() => {
+    modalElement.classList.add('show');
+  }, 10);
+  
+  if (patient) {
+    el('modal-title').textContent = 'Détails patient';
+    el('modal-sub').textContent = patient.name;
+    el('p-nom').value = patient.name;
+    el('p-phone').value = patient.phone || '';
+    el('p-age').value = patient.age || '';
+    el('p-email').value = patient.email || '';
+    el('p-address').value = patient.address || '';
+    el('p-notes').value = patient.notes || '';
+  } else {
+    el('modal-title').textContent = 'Nouveau patient';
+    el('modal-sub').textContent = 'Remplis les informations du patient';
+    el('p-nom').value = el('p-phone').value = el('p-age').value = el('p-email').value = el('p-address').value = el('p-notes').value = '';
+  }
+}
+
+function closeModal() {
+  modalElement.classList.remove('show');
+  setTimeout(() => {
+    modal.style.display = 'none';
+  }, 300);
+}
+
+el('modal-close').addEventListener('click', closeModal);
+modal.addEventListener('click', (e) => {
+  if (e.target === modal) closeModal();
+});
+
+el('save-patient').addEventListener('click', () => {
+  const name = el('p-nom').value.trim();
+  if (!name) { 
+    showNotification('Le nom du patient est requis', 'error');
+    return; 
+  }
+  
+  const p = {
+    id: state.patients.length ? Math.max(...state.patients.map(x => x.id)) + 1 : 1,
+    name,
+    age: parseInt(el('p-age').value) || 0,
+    phone: el('p-phone').value || '',
+    email: el('p-email').value || '',
+    address: el('p-address').value || '',
+    notes: el('p-notes').value || '',
+    last: new Date().toISOString().slice(0,10),
+    status: 'new'
+  };
+  
+  state.patients.unshift(p);
+  showNotification(`Patient ${p.name} ajouté avec succès`, 'success');
+  closeModal();
+  renderPatients();
+});
+
+/* Open patient details from list */
+window.openPatient = function(id) {
+  const p = state.patients.find(x => x.id === id);
+  if (!p) return;
+  openModal(p);
+}
+
+/* Quick add RDV */
+el('quick-add').addEventListener('click', () => {
+  const pid = parseInt(el('quick-patient').value);
+  const at = el('quick-date').value;
+  if (!pid || !at) { 
+    showNotification('Veuillez sélectionner un patient et une date', 'error');
+    return; 
+  }
+  
+  state.rdvs.push({
+    id: state.rdvs.length ? Math.max(...state.rdvs.map(x => x.id)) + 1 : 1, 
+    patientId: pid, 
+    at,
+    type: 'Consultation',
+    status: 'confirmed'
+  });
+  
+  el('quick-date').value = '';
+  el('quick-patient').value = '';
+  showNotification('RDV ajouté avec succès', 'success');
+  renderMiniRdv();
+  renderPatients();
+});
+
+/* Quick prescription save (simple) */
+el('rx-save')?.addEventListener('click', () => {
+  const pid = el('rx-patient').value;
+  if (!pid) { 
+    showNotification('Veuillez sélectionner un patient', 'error');
+    return; 
+  }
+  showNotification('Prescription enregistrée avec succès', 'success');
+});
+
+/* Search simple filter */
+el('search').addEventListener('input', (e) => {
+  const q = e.target.value.toLowerCase().trim();
+  const rows = document.querySelectorAll('#patients-table tr');
+  rows.forEach(r => {
+    const txt = r.textContent.toLowerCase();
+    r.style.display = txt.includes(q) ? '' : 'none';
+  });
+});
+
+/* Menu toggle for mobile */
+el('menu-toggle').addEventListener('click', () => {
+  const sb = el('sidebar');
+  if (sb.classList.contains('mobile-open')) {
+    sb.classList.remove('mobile-open');
+  } else {
+    sb.classList.add('mobile-open');
+  }
+});
+
+/* Filter buttons */
+el('filter-all').addEventListener('click', () => {
+  document.querySelectorAll('#patients-view .chip').forEach(b => b.classList.remove('active'));
+  el('filter-all').classList.add('active');
+  renderPatients('all');
+});
+
+el('filter-active').addEventListener('click', () => {
+  document.querySelectorAll('#patients-view .chip').forEach(b => b.classList.remove('active'));
+  el('filter-active').classList.add('active');
+  renderPatients('active');
+});
+
+el('filter-new').addEventListener('click', () => {
+  document.querySelectorAll('#patients-view .chip').forEach(b => b.classList.remove('active'));
+  el('filter-new').classList.add('active');
+  renderPatients('new');
+});
+
+/* Period buttons for analytics */
+document.querySelectorAll('[data-period]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-period]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    // In a real app, you would reload data based on the selected period
+    showNotification(`Période changée: ${btn.textContent}`, 'info');
+  });
+});
+
+/* =========== Charts améliorés =========== */
+function drawSpark(canvas, data, color = 'rgba(79,140,255,0.85)') {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width; 
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  
+  // Draw area under line
+  ctx.beginPath();
+  const max = Math.max(...data); 
+  const min = Math.min(...data);
+  const range = max - min || 1;
+  
+  data.forEach((v, i) => {
+    const x = (i / (data.length - 1)) * (w - 8) + 4;
+    const y = h - ((v - min) / range) * (h - 8) - 4;
+    if (i === 0) ctx.moveTo(x, y); 
+    else ctx.lineTo(x, y);
+  });
+  
+  ctx.lineTo(w - 4, h - 4);
+  ctx.lineTo(4, h - 4);
+  ctx.closePath();
+  
+  const gradient = ctx.createLinearGradient(0, 0, 0, h);
+  gradient.addColorStop(0, color.replace('0.85', '0.2'));
+  gradient.addColorStop(1, color.replace('0.85', '0.05'));
+  ctx.fillStyle = gradient;
+  ctx.fill();
+  
+  // Draw line
+  ctx.beginPath();
+  ctx.lineJoin = 'round'; 
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = color; 
+  ctx.lineWidth = 2;
+  
+  data.forEach((v, i) => {
+    const x = (i / (data.length - 1)) * (w - 8) + 4;
+    const y = h - ((v - min) / range) * (h - 8) - 4;
+    if (i === 0) ctx.moveTo(x, y); 
+    else ctx.lineTo(x, y);
+  });
+  
+  ctx.stroke();
+}
+
+function drawMainChart(canvas, labels, values, visits = null) {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width; 
+  const H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  
+  // Background grid
+  ctx.strokeStyle = 'rgba(255,255,255,0.04)'; 
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 5; i++) { 
+    ctx.beginPath(); 
+    ctx.moveTo(40, 20 + i * (H - 60) / 4); 
+    ctx.lineTo(W - 20, 20 + i * (H - 60) / 4); 
+    ctx.stroke(); 
+  }
+  
+  // Compute
+  const max = Math.max(...values); 
+  const min = Math.min(...values);
+  const marginLeft = 40, marginRight = 20, marginTop = 20, marginBottom = 40;
+  const plotW = W - marginLeft - marginRight, plotH = H - marginTop - marginBottom;
+  const step = plotW / (values.length - 1);
+  
+  // Draw visits if provided (secondary axis)
+  if (visits) {
+    const visitsMax = Math.max(...visits);
+    ctx.beginPath(); 
+    ctx.strokeStyle = 'rgba(25,195,125,0.7)'; 
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 3]);
+    
+    visits.forEach((v, i) => {
+      const x = marginLeft + i * step;
+      const y = marginTop + (1 - v / visitsMax) * plotH;
+      if (i === 0) ctx.moveTo(x, y); 
+      else ctx.lineTo(x, y);
+    });
+    
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  
+  // Draw revenue line
+  ctx.beginPath(); 
+  ctx.strokeStyle = 'rgba(79,140,255,0.95)'; 
+  ctx.lineWidth = 3;
+  
+  values.forEach((v, i) => {
+    const x = marginLeft + i * step;
+    const y = marginTop + (1 - (v - min) / (max - min || 1)) * plotH;
+    if (i === 0) ctx.moveTo(x, y); 
+    else ctx.lineTo(x, y);
+    
+    // Dot
+    ctx.fillStyle = 'white'; 
+    ctx.beginPath(); 
+    ctx.arc(x, y, 4, 0, Math.PI * 2); 
+    ctx.fill();
+    ctx.fillStyle = 'rgba(79,140,255,1)'; 
+    ctx.beginPath(); 
+    ctx.arc(x, y, 2, 0, Math.PI * 2); 
+    ctx.fill();
+  });
+  
+  ctx.stroke();
+  
+  // X labels
+  ctx.fillStyle = '#bcd6ff'; 
+  ctx.font = '12px Inter, Arial';
+  labels.forEach((l, i) => { 
+    const x = marginLeft + i * step; 
+    ctx.fillText(l, x - 10, H - 14); 
+  });
+  
+  // Y labels
+  ctx.fillStyle = '#8faedc';
+  for (let i = 0; i < 5; i++) {
+    const val = Math.round(min + (max - min) * (1 - i / 4));
+    ctx.fillText(val.toLocaleString() + ' XOF', 4, marginTop + i * (plotH) / 4 + 4);
+  }
+  
+  // Legend
+  if (visits) {
+    ctx.fillStyle = 'rgba(79,140,255,0.95)';
+    ctx.fillRect(W - 120, 20, 12, 12);
+    ctx.fillStyle = '#bcd6ff';
+    ctx.fillText('Revenus', W - 100, 30);
+    
+    ctx.fillStyle = 'rgba(25,195,125,0.7)';
+    ctx.fillRect(W - 120, 40, 12, 12);
+    ctx.fillStyle = '#bcd6ff';
+    ctx.fillText('Visites', W - 100, 50);
+  }
+}
+
+/* Start */
+function boot() {
+  renderPatients();
+  
+  // Draw sparks with sample random small series
+  drawSpark(el('spark1'), [3,5,4,7,6,8,9,10,12,11], 'rgba(25,195,125,0.9)');
+  drawSpark(el('spark2'), [1,4,2,5,3,2,4,6,5,7], 'rgba(255,107,107,0.9)');
+  drawSpark(el('spark3'), [100,140,120,160,200,220,240,260,280,300], 'rgba(79,140,255,0.9)');
+  
+  // Main chart
+  const labels = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'];
+  drawMainChart(el('mainChart'), labels, state.revenueMonthly, state.visitsMonthly);
+  
+  // Show welcome notification
+  setTimeout(() => {
+    showNotification('Bienvenue sur HEXACORE Medical Dashboard!', 'success', 4000);
+  }, 1000);
+}
+
+boot();
+</script>
+</body>
+</html>
